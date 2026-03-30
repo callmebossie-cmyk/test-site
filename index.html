@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณโซลาร์เซลล์ - NEED Solar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-summary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .result-summary h2 {
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item span:first-child {
+            font-weight: 500;
+        }
+
+        .result-item span:last-child {
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .package-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .package-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .package-card.recommended {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border: 3px solid #ff6b6b;
+        }
+
+        .package-brand {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .package-details {
+            margin: 15px 0;
+        }
+
+        .package-detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #555;
+        }
+
+        .package-price {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: #ff6b6b;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-box strong {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ ระบบคำนวณโซลาร์เซลล์</h1>
+            <p>คำนวณขนาดระบบที่เหมาะสมกับการใช้งานของคุณ</p>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 20px; color: #667eea;">กรอกข้อมูลการใช้ไฟฟ้า</h2>
+
+            <div class="form-group">
+                <label>📊 ค่าไฟฟ้าเฉลี่ยต่อเดือน (บาท)</label>
+                <input type="number" id="monthlyBill" placeholder="เช่น 3000" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>⚡ หรือ จำนวน Unit ที่ใช้ต่อเดือน (kWh)</label>
+                <input type="number" id="monthlyUnit" placeholder="เช่น 600" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>🏠 ประเภทอาคาร</label>
+                <select id="buildingType">
+                    <option value="home">บ้านเดี่ยว / ทาวน์เฮ้าส์</option>
+                    <option value="commercial">อาคารพาณิชย์ / โรงงาน</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>☀️ พฤติกรรมการใช้ไฟฟ้า</label>
+                <select id="usagePattern">
+                    <option value="day">ใช้ไฟกลางวันเป็นหลัก (6:00-18:00)</option>
+                    <option value="night">ใช้ไฟกลางคืนเป็นหลัก (18:00-06:00)</option>
+                    <option value="mixed">ใช้ไฟทั้งวัน</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🎯 เป้าหมาย</label>
+                <select id="savingGoal">
+                    <option value="50">ลดค่าไฟ 50%</option>
+                    <option value="70">ลดค่าไฟ 70%</option>
+                    <option value="100">ลดค่าไฟ 100% (ปลดระบบ)</option>
+                </select>
+            </div>
+
+            <button class="btn-calculate" onclick="calculateSolar()">🔍 คำนวณเลย</button>
+        </div>
+
+        <div class="results" id="results">
+            <div class="card">
+                <div class="result-summary">
+                    <h2>📋 สรุปผลการคำนวณ</h2>
+                    <div class="result-item">
+                        <span>การใช้ไฟต่อเดือน</span>
+                        <span id="totalUsage">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>ขนาด Inverter ที่แนะนำ</span>
+                        <span id="recommendedSize">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>จำนวนเฟส</span>
+                        <span id="recommendedPhase">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span>ประหยัดค่าไฟได้ประมาณ</span>
+                        <span id="savingAmount">-</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 คำแนะนำ:</strong> <span id="recommendation">-</span>
+                </div>
+
+                <h2 style="margin-bottom: 20px; color: #667eea;">📦 แพ็คเกจที่แนะนำ</h2>
+                <div class="packages-grid" id="packagesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลแพ็คเกจจากไฟล์ Excel
+        const solarData = [
+  {"Band": "Huawei", "Phase": 1, "Inverter": 5, "Panel": 8, "price": 107590},
+  {"Band": "Huawei", "Phase": 1, "Inverter": 10, "Panel": 16, "price": 189590},
+  {"Band": "Huawei", "Phase": 3, "Inverter": 5, "Panel": 8, "price": 134590},
+  {"Band": "Huawei", "Phase": 3, "Inverter": 10, "Panel": 16, "price": 224590},
+  {"Band": "Huawei", "Phase": 3, "Inverter": 15, "Panel": 24, "price": 324590},
+  {"Band": "Huawei", "Phase": 3, "Inverter": 20, "Panel": 32, "price": 396590},
+  {"Band": "Deye", "Phase": 1, "Inverter": 5, "Panel": 8, "price": 116590},
+  {"Band": "Deye", "Phase": 1, "Inverter": 6, "Panel": 10, "price": 134590},
+  {"Band": "Deye", "Phase": 1, "Inverter": 8, "Panel": 14, "price": 182590},
+  {"Band": "Deye", "Phase": 1, "Inverter": 10, "Panel": 16, "price": 231590},
+  {"Band": "Deye", "Phase": 1, "Inverter": 16, "Panel": 27, "price": 351590},
+  {"Band": "Deye", "Phase": 3, "Inverter": 5, "Panel": 8, "price": 162590},
+  {"Band": "Deye", "Phase": 3, "Inverter": 10, "Panel": 16, "price": 246590},
+  {"Band": "Deye", "Phase": 3, "Inverter": 12, "Panel": 20, "price": 274590},
+  {"Band": "Deye", "Phase": 3, "Inverter": 15, "Panel": 24, "price": 329590},
+  {"Band": "Deye", "Phase": 3, "Inverter": 20, "Panel": 32, "price": 399590},
+  {"Band": "ATOMOS", "Phase": 1, "Inverter": 3, "Panel": 6, "price": 116590},
+  {"Band": "ATOMOS", "Phase": 1, "Inverter": 4, "Panel": 8, "price": 149590},
+  {"Band": "ATOMOS", "Phase": 1, "Inverter": 5, "Panel": 10, "price": 179590},
+  {"Band": "Sigenergy (Tower)", "Phase": 1, "Inverter": 5, "Panel": 8, "price": 146590},
+  {"Band": "Sigenergy (Tower)", "Phase": 1, "Inverter": 10, "Panel": 10, "price": 258590},
+  {"Band": "Sigenergy (Tower)", "Phase": 3, "Inverter": 5, "Panel": 8, "price": 174590},
+  {"Band": "Sigenergy (Tower)", "Phase": 3, "Inverter": 10, "Panel": 16, "price": 258590},
+  {"Band": "Sigenergy (Tower)", "Phase": 3, "Inverter": 20, "Panel": 32, "price": 423590},
+  {"Band": "Sigenergy", "Phase": 1, "Inverter": 5, "Panel": 8, "price": 112590},
+  {"Band": "Sigenergy", "Phase": 3, "Inverter": 10, "Panel": 10, "price": 176590},
+  {"Band": "TMDA", "Phase": 1, "Inverter": 3, "Panel": 5, "price": 76590},
+  {"Band": "TMDA", "Phase": 1, "Inverter": 5, "Panel": 8, "price": 96590},
+  {"Band": "TMDA", "Phase": 1, "Inverter": 10, "Panel": 16, "price": 158590},
+  {"Band": "TMDA", "Phase": 3, "Inverter": 6, "Panel": 10, "price": 109590},
+  {"Band": "TMDA", "Phase": 3, "Inverter": 10, "Panel": 16, "price": 178590},
+  {"Band": "TMDA", "Phase": 3, "Inverter": 15, "Panel": 24, "price": 234590},
+  {"Band": "TMDA", "Phase": 3, "Inverter": 20, "Panel": 32, "price": 299590}
+];
+
+        function calculateSolar() {
+            // รับค่าจากฟอร์ม
+            const monthlyBill = parseFloat(document.getElementById('monthlyBill').value) || 0;
+            const monthlyUnit = parseFloat(document.getElementById('monthlyUnit').value) || 0;
+            const buildingType = document.getElementById('buildingType').value;
+            const usagePattern = document.getElementById('usagePattern').value;
+            const savingGoal = parseInt(document.getElementById('savingGoal').value);
+
+            // ตรวจสอบว่ากรอกข้อมูลอย่างน้อย 1 อย่าง
+            if (monthlyBill === 0 && monthlyUnit === 0) {
+                alert('กรุณากรอกค่าไฟหรือ Unit ที่ใช้ต่อเดือน');
+                return;
+            }
+
+            // คำนวณ Unit ต่อเดือน
+            let totalUnit = monthlyUnit;
+            if (monthlyBill > 0 && monthlyUnit === 0) {
+                // ประมาณการ Unit จากค่าไฟ (เฉลี่ย ~5 บาท/unit)
+                totalUnit = monthlyBill / 5;
+            }
+
+            // คำนวณ kW ที่ใช้เฉลี่ย
+            const avgDailyUnit = totalUnit / 30;
+            const peakUsageKW = avgDailyUnit / 5; // สมมติใช้ไฟ 5 ชม./วัน
+
+            // ปรับตามพฤติกรรมการใช้ไฟ
+            let solarEfficiency = 1.0;
+            if (usagePattern === 'day') {
+                solarEfficiency = 1.2; // ใช้กลางวัน ได้ประโยชน์มากกว่า
+            } else if (usagePattern === 'night') {
+                solarEfficiency = 0.7; // ใช้กลางคืน ต้องขนาดใหญ่ขึ้น
+            }
+
+            // คำนวณขนาด Inverter ที่ต้องการ
+            const targetInverterSize = (peakUsageKW * (savingGoal / 100)) / solarEfficiency;
+
+            // กำหนดจำนวนเฟส
+            let recommendedPhase = 1;
+            if (buildingType === 'commercial' || targetInverterSize > 10) {
+                recommendedPhase = 3;
+            }
+
+            // หาแพ็คเกจที่เหมาะสม
+            const suitablePackages = solarData.filter(pkg => {
+                const inverterMatch = pkg.Inverter >= targetInverterSize * 0.8 &&
+                                     pkg.Inverter <= targetInverterSize * 1.3;
+                return inverterMatch;
+            });
+
+            // เรียงตามราคา
+            suitablePackages.sort((a, b) => a.price - b.price);
+
+            // แสดงผลลัพธ์
+            displayResults(totalUnit, targetInverterSize, recommendedPhase, savingGoal, suitablePackages, usagePattern, monthlyBill || totalUnit * 5);
+        }
+
+        function displayResults(totalUnit, targetSize, phase, savingGoal, packages, pattern, monthlyBill) {
+            // แสดงผลสรุป
+            document.getElementById('totalUsage').textContent = totalUnit.toFixed(0) + ' kWh';
+            document.getElementById('recommendedSize').textContent = targetSize.toFixed(1) + ' kW';
+            document.getElementById('recommendedPhase').textContent = phase === 1 ? '1 เฟส' : '3 เฟส';
+            document.getElementById('savingAmount').textContent = ((monthlyBill * savingGoal) / 100).toFixed(0) + ' บาท/เดือน';
+
+            // คำแนะนำ
+            let recommendation = '';
+            if (pattern === 'day') {
+                recommendation = 'เหมาะมาก! เพราะใช้ไฟกลางวัน จะได้ประโยชน์จากโซลาร์เซลล์สูงสุด';
+            } else if (pattern === 'night') {
+                recommendation = 'แนะนำเพิ่มแบตเตอรี่ เพื่อเก็บพลังงานไว้ใช้ตอนกลางคืน';
+            } else {
+                recommendation = 'ใช้ไฟทั้งวัน จะช่วยประหยัดค่าไฟได้ดี';
+            }
+            document.getElementById('recommendation').textContent = recommendation;
+
+            // แสดงแพ็คเกจ
+            const packagesGrid = document.getElementById('packagesGrid');
+            packagesGrid.innerHTML = '';
+
+            if (packages.length === 0) {
+                packagesGrid.innerHTML = '<p>ไม่พบแพ็คเกจที่เหมาะสม กรุณาปรับข้อมูลใหม่</p>';
+            } else {
+                // แสดงแพ็คเกจที่แนะนำ (ราคาถูกที่สุดในแต่ละยี่ห้อ)
+                const brands = [...new Set(packages.map(p => p.Band))];
+                const topPackages = brands.map(brand => {
+                    return packages.filter(p => p.Band === brand)[0];
+                }).filter(p => p);
+
+                topPackages.forEach((pkg, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'package-card' + (index === 0 ? ' recommended' : '');
+                    card.innerHTML = `
+                        ${index === 0 ? '<div class="badge">⭐ แนะนำ</div>' : ''}
+                        <div class="package-brand">${pkg.Band}</div>
+                        <div class="package-details">
+                            <div class="package-detail-item">
+                                <span>ขนาด Inverter</span>
+                                <strong>${pkg.Inverter} kW</strong>
+                            </div>
+                            <div class="package-detail-item">
+                                <span>จำนวนแผง</span>
+                                <strong>${pkg.Panel} แผง</strong>
+                            </div>
+                            <div class="package-detail-item">
+                                <span>เฟส</span>
+                                <strong>${pkg.Phase} เฟส</strong>
+                            </div>
+                        </div>
+                        <div class="package-price">${pkg.price.toLocaleString('th-TH')} บาท</div>
+                    `;
+                    packagesGrid.appendChild(card);
+                });
+            }
+
+            // แสดงผลลัพธ์
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
